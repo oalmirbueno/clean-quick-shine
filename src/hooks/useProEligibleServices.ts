@@ -31,7 +31,7 @@ export function useProEligibleServices() {
 
       const planType = (subRes.data?.plan as any)?.type || "free";
       const services = servicesRes.data || [];
-      const isPaid = planType === "pro" || planType === "elite";
+      const isPaid = planType !== "free";
 
       // Filter: free pros don't see requires_pro_plan services
       return services.filter((s: any) => isPaid || !s.requires_pro_plan);

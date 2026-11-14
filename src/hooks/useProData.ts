@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ganhoDiarista } from "@/lib/ganhoDiarista";
+import { ganhoDiarista, definirComissaoDoPlano } from "@/lib/ganhoDiarista";
 import { parseLocalDate } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Tables } from "@/integrations/supabase/types";
@@ -38,7 +38,7 @@ export function useCurrentProData() {
         supabase.from("pro_profiles").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("pro_metrics").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("pro_subscriptions").select("*, plan:pro_plans(*)").eq("user_id", user.id).eq("status", "active").maybeSingle(),
-        supabase.from("orders").select("total_price, discount").eq("pro_id", user.id).in("status", ["completed", "rated"]),
+        supabase.from("orders").select("*").eq("pro_id", user.id).in("status", ["completed", "rated"]),
       ]);
 
       const profile = profileRes.data;
@@ -46,6 +46,7 @@ export function useCurrentProData() {
       const metrics = metricsRes.data;
       const subscription = subscriptionRes.data;
       const completedOrders = completedOrdersRes.data;
+      definirComissaoDoPlano((subscription?.plan as any)?.commission_percent);
 
       // Pro typically gets ~80% of order value (simplified calculation)
       const balance = completedOrders?.reduce((sum, order) => {
@@ -93,8 +94,7 @@ export function useAssignedOrders() {
       const { data: orders, error } = await supabase
         .from("orders")
         .select(`
-          id, total_price, discount, status, scheduled_date, scheduled_time,
-          client_id,
+          *,
           services:service_id (name),
           addresses:address_id (city, neighborhood, street, number, lat, lng)
         `)
@@ -253,7 +253,7 @@ export function useAvailableOrdersForPro() {
         .eq("status", "active")
         .maybeSingle();
 
-      const proHasPaidPlan = subscription?.plan?.type === "pro" || subscription?.plan?.type === "elite";
+      const proHasPaidPlan = !!subscription?.plan?.type && subscription.plan.type !== "free";
 
       // Format orders
       const today = new Date();

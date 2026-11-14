@@ -53,13 +53,7 @@ export function useProEarnings() {
       const { data: orders, error } = await supabase
         .from("orders")
         .select(`
-          id,
-          total_price,
-          discount,
-          status,
-          completed_at,
-          scheduled_date,
-          service_id,
+          *,
           services:service_id (name)
         `)
         .eq("pro_id", user.id)

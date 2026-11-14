@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ganhoDiarista, saldoLiberado } from "@/lib/ganhoDiarista";
+import { ganhoDiarista, saldoLiberado, definirComissaoDoPlano } from "@/lib/ganhoDiarista";
 
 describe("ganhoDiarista", () => {
   it("paga 80% do valor sem cupom", () => {
@@ -10,6 +10,16 @@ describe("ganhoDiarista", () => {
   });
   it("aceita valor em texto, como vem do banco", () => {
     expect(ganhoDiarista({ total_price: "300.00", discount: null })).toBeCloseTo(240);
+  });
+  it("usa a comissão gravada no pedido (PRO 15%)", () => {
+    expect(ganhoDiarista({ total_price: 350, discount: 0, commission_percent: 15 })).toBeCloseTo(297.5);
+  });
+  it("sem comissão gravada, vale a do plano da diarista e volta a 20% se vier valor inválido", () => {
+    definirComissaoDoPlano(10);
+    expect(ganhoDiarista({ total_price: 350, discount: 0 })).toBeCloseTo(315);
+    expect(ganhoDiarista({ total_price: 350, discount: 0, commission_percent: 20 })).toBeCloseTo(280);
+    definirComissaoDoPlano(undefined);
+    expect(ganhoDiarista({ total_price: 350, discount: 0 })).toBeCloseTo(280);
   });
 });
 

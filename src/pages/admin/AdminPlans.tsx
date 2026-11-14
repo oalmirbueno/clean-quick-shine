@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
 type Publico = "client" | "pro";
-type Plano = { id: string; name: string; monthly_price: number; features: string[]; active: boolean };
+type Plano = { id: string; name: string; monthly_price: number; features: string[]; active: boolean; commission: number | null };
 
 const tabela = (p: Publico) => (p === "pro" ? "pro_plans" : "client_plans");
 const assinaturas = (p: Publico) => (p === "pro" ? "pro_subscriptions" : "client_subscriptions");
@@ -21,7 +21,7 @@ const reais = (v: number) => `R$ ${Number(v).toFixed(2).replace(".", ",")}`;
 export default function AdminPlans() {
   const qc = useQueryClient();
   const [aba, setAba] = useState<Publico>("pro");
-  const [edit, setEdit] = useState<{ id: string; name: string; price: string; features: string } | null>(null);
+  const [edit, setEdit] = useState<{ id: string; name: string; price: string; features: string; commission: string } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin_planos", aba],
@@ -40,6 +40,7 @@ export default function AdminPlans() {
           monthly_price: Number(p.monthly_price || 0),
           features: Array.isArray(p.features) ? p.features : [],
           active: !!p.active,
+          commission: p.commission_percent == null ? null : Number(p.commission_percent),
         })) as Plano[],
         ativos,
       };
@@ -67,9 +68,15 @@ export default function AdminPlans() {
       if (!edit.name.trim()) throw new Error("Dê um nome ao plano");
       if (!Number.isFinite(preco) || preco < 0) throw new Error("Preço inválido");
       const features = edit.features.split("\n").map((f) => f.trim()).filter(Boolean);
+      const dados: Record<string, unknown> = { name: edit.name.trim(), monthly_price: preco, features };
+      if (aba === "pro") {
+        const comissao = Number(String(edit.commission).replace(",", "."));
+        if (!Number.isFinite(comissao) || comissao < 0 || comissao > 50) throw new Error("Comissão deve ficar entre 0 e 50%");
+        dados.commission_percent = comissao;
+      }
       const { error } = await supabase
         .from(tabela(aba))
-        .update({ name: edit.name.trim(), monthly_price: preco, features })
+        .update(dados as never)
         .eq("id", edit.id);
       if (error) throw error;
     },
@@ -125,13 +132,14 @@ export default function AdminPlans() {
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-0.5">
-                  {p.monthly_price > 0 ? `${reais(p.monthly_price)} por mês` : "Gratuito"} · {data?.ativos.get(p.id) || 0} assinantes ativos
+                  {p.monthly_price > 0 ? `${reais(p.monthly_price)} por mês` : "Gratuito"}
+                  {p.commission != null ? ` · comissão de ${p.commission}%` : ""} · {data?.ativos.get(p.id) || 0} assinantes ativos
                 </p>
                 {p.features.length > 0 && <p className="text-xs text-muted-foreground mt-2">{p.features.join(" · ")}</p>}
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <button
-                  onClick={() => setEdit({ id: p.id, name: p.name, price: String(p.monthly_price), features: p.features.join("\n") })}
+                  onClick={() => setEdit({ id: p.id, name: p.name, price: String(p.monthly_price), features: p.features.join("\n"), commission: String(p.commission ?? 20) })}
                   className="p-2 rounded-xl border border-border hover:bg-muted transition-colors"
                   aria-label={`Editar ${p.name}`}
                 >
@@ -145,7 +153,7 @@ export default function AdminPlans() {
 
         <p className="flex items-start gap-2 text-xs text-muted-foreground px-1">
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          Os preços que estão aqui eram exemplos antigos. Ajuste para a tabela definida antes de ligar um plano.
+          A comissão vale para os pedidos que a diarista aceitar depois de assinar; pedidos já aceitos não mudam. Plano de cliente ainda sem tabela definida.
         </p>
       </div>
 
@@ -158,6 +166,14 @@ export default function AdminPlans() {
             <div className="space-y-4">
               <InputField label="Nome" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
               <InputField label="Mensalidade (R$)" inputMode="decimal" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} />
+              {aba === "pro" && (
+                <InputField
+                  label="Comissão da Já Limpo neste plano (%)"
+                  inputMode="decimal"
+                  value={edit.commission}
+                  onChange={(e) => setEdit({ ...edit, commission: e.target.value })}
+                />
+              )}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1.5">O que o plano oferece (um item por linha)</label>
                 <textarea

@@ -90,7 +90,7 @@ export const proSteps: TutorialStep[] = [
     description:
       "Você define quando trabalhar, em quais zonas e recebe direto no PIX. Sem mensalidade obrigatória.",
     tips: [
-      "Você fica com 80% de cada serviço",
+      "Você fica com 80% ou mais de cada serviço",
       "Saque a partir de R$ 10,00",
       "Suporte dedicado para diaristas",
     ],
@@ -132,7 +132,7 @@ export const proSteps: TutorialStep[] = [
     badge: "Receba",
     title: "Saque seu dinheiro pelo PIX",
     description:
-      "Após cada serviço avaliado, 80% vai para seu saldo. Saque na hora pelo PIX, sem taxa.",
+      "Após cada serviço avaliado, a sua parte vai para o saldo. Saque na hora pelo PIX, sem taxa.",
     tips: ["Disponível assim que o cliente avalia", "Cadastre seu PIX no perfil"],
   },
   {

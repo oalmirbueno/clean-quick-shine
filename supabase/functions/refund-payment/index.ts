@@ -102,7 +102,7 @@ serve(async (req) => {
     let refundedViaAsaas = false;
 
     if (!isManual && payment?.asaas_payment_id && (payment.status === "paid" || payment.status === "confirmed" || payment.asaas_status === "RECEIVED" || payment.asaas_status === "CONFIRMED")) {
-      const asaasApiKey = Deno.env.get("ASAAS_API_KEY");
+      const asaasApiKey = (Deno.env.get("Asaas")?.trim() || Deno.env.get("ASAAS_API_KEY"));
       const asaasEnv = Deno.env.get("ASAAS_ENVIRONMENT");
       if (!asaasApiKey) {
         return new Response(JSON.stringify({ error: "ASAAS_API_KEY não configurada" }), {

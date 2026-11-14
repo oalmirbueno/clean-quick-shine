@@ -126,7 +126,7 @@ serve(async (req) => {
       return json({ error: `Apenas saques pendentes podem ser aprovados (atual: '${withdrawal.status}')` }, 400);
     }
 
-    const ASAAS_API_KEY = Deno.env.get("ASAAS_API_KEY");
+    const ASAAS_API_KEY = (Deno.env.get("Asaas")?.trim() || Deno.env.get("ASAAS_API_KEY"));
     const ASAAS_ENV = Deno.env.get("ASAAS_ENVIRONMENT");
     if (!ASAAS_API_KEY) return json({ error: "ASAAS_API_KEY não configurada" }, 500);
     if (!ASAAS_ENV || !["sandbox", "production"].includes(ASAAS_ENV)) {

@@ -52,7 +52,7 @@ const getAvailableActions = (status: string | null): OrderAction[] => {
     actions.push({
       targetStatus: "rated",
       label: "✅ Liberar Saldo",
-      description: "Marca como avaliado e libera o valor (80%) para saque pela diarista. Use para liberar manualmente sem avaliação do cliente.",
+      description: "Marca como avaliado e libera o valor da diarista para saque pela diarista. Use para liberar manualmente sem avaliação do cliente.",
       variant: "primary",
     });
   }
@@ -224,13 +224,15 @@ export default function AdminOrderDetail() {
     );
   }
 
-  const commission = order.total_price * 0.2;
-  const proEarning = order.total_price - commission;
+  const taxa = Number((order as any).commission_percent ?? 20);
+  const cheio = Number(order.total_price) + Number(order.discount || 0);
+  const proEarning = cheio * (1 - taxa / 100);
+  const commission = Number(order.total_price) - proEarning;
   const breakdownItems = [
     { label: "Subtotal", value: order.base_price },
     ...(order.discount && order.discount > 0 ? [{ label: "Desconto", value: order.discount, negative: true }] : []),
     ...(order.zone_fee && order.zone_fee > 0 ? [{ label: "Taxa de zona", value: order.zone_fee }] : []),
-    { label: "Comissão (20%)", value: commission, highlight: true },
+    { label: `Comissão (${taxa}%${order.discount && order.discount > 0 ? ", menos o cupom" : ""})`, value: commission, highlight: true },
   ];
 
   const actions = getAvailableActions(order.status);
