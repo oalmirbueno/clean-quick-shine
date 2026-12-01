@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useVerificationThread } from "@/hooks/useVerificationThread";
 import { VerificationThreadDrawer } from "@/components/admin/VerificationThreadDrawer";
 import { toast } from "sonner";
+import { LEGAL_VERSION } from "@/lib/legalContent";
+import { supabase } from "@/integrations/supabase/client";
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
 const item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0 } };
@@ -125,6 +127,13 @@ export default function ProVerification() {
     setAcceptedTerms(next);
     if (next) localStorage.setItem("pro_terms_accepted", "true");
     else localStorage.removeItem("pro_terms_accepted");
+    // Prova do aceite fica no cadastro, não só no aparelho.
+    if (next && user?.id) {
+      void supabase
+        .from("profiles")
+        .update({ termos_aceitos_em: new Date().toISOString(), termos_versao: LEGAL_VERSION } as never)
+        .eq("user_id", user.id);
+    }
   };
 
   const handleFileSelect = async (docId: string, file: File) => {

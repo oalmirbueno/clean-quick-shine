@@ -1,9 +1,13 @@
 /**
  * Conteúdo legal oficial Já Limpo — validado juridicamente.
- * Última atualização: 7 de outubro de 2026
+ * Última atualização: 1º de dezembro de 2026
+ * (01/12/2026: ajustado ao funcionamento real do app; ver docs/lojas/TERMOS-MUDANCAS-2026-12-01.md.
+ *  Os trechos novos ainda precisam do aval da advogada.)
  */
 
-export const LEGAL_LAST_UPDATE = "7 de outubro de 2026";
+export const LEGAL_LAST_UPDATE = "1º de dezembro de 2026";
+/** Versão gravada junto com o aceite de cada pessoa. Trocar sempre que o texto mudar. */
+export const LEGAL_VERSION = "2026-12-01";
 
 export interface LegalSection {
   title: string;
@@ -75,7 +79,9 @@ export const TERMS_PLATFORM: LegalDocument = {
     {
       title: "6. Funcionamento da Plataforma",
       paragraphs: [
-        "A plataforma permite que o contratante selecione o tipo de serviço desejado, defina data, horário e local, realizando o pagamento antecipado por meio das opções disponibilizadas. Após a solicitação, o serviço poderá ser aceito por profissional autônomo cadastrado, que decidirá livremente sobre sua participação.",
+        "A plataforma permite que o contratante selecione o tipo de serviço desejado, defina data, horário e local, realizando o pagamento antecipado por Pix ou cartão. Após a confirmação do pagamento, o pedido é oferecido a todos os profissionais autônomos verificados e em atividade na região, e fica com o primeiro que aceitar, que decide livremente sobre sua participação.",
+        "A plataforma não reserva nem indica um profissional específico antes do aceite. O nome do profissional é informado ao contratante assim que o pedido é aceito. Enquanto nenhum profissional aceitar, o contratante pode cancelar o pedido com reembolso integral.",
+        "O atendimento é prestado nas cidades indicadas na plataforma. Na data desta versão, a plataforma atende Brusque/SC.",
         "A execução do serviço ocorre diretamente entre contratante e profissional, cabendo à plataforma apenas a intermediação tecnológica. A confirmação da conclusão do serviço pelo contratante autoriza o repasse do valor ao profissional, descontada a comissão da plataforma.",
       ],
     },
@@ -83,6 +89,9 @@ export const TERMS_PLATFORM: LegalDocument = {
       title: "7. Pagamentos e Repasses",
       paragraphs: [
         "O pagamento pelos serviços será realizado antecipadamente pelo contratante, permanecendo o valor retido pela plataforma até a conclusão do serviço. Após a confirmação da execução, a plataforma realizará o repasse ao profissional, deduzindo a comissão previamente estabelecida.",
+        "As formas de pagamento aceitas são Pix e cartão, processadas por instituição de pagamento parceira. A plataforma não aceita boleto nem pagamento em dinheiro, e não armazena os dados do cartão.",
+        "A comissão padrão da plataforma é de 20% (vinte por cento) sobre o valor do serviço. Profissionais que contratarem um plano pago têm comissão reduzida, conforme a tabela de planos exibida no aplicativo. A comissão aplicada a cada pedido é a vigente no momento do aceite.",
+        "O saldo do profissional fica disponível para saque após a avaliação do serviço pelo contratante ou, na falta dela, em até 48 (quarenta e oito) horas após a conclusão.",
         "A retenção temporária do valor tem como finalidade garantir segurança à transação e permitir a mediação de eventuais conflitos.",
         "A plataforma não se responsabiliza por eventuais encargos tributários incidentes sobre a remuneração dos profissionais, os quais são integralmente responsáveis por suas obrigações fiscais.",
       ],
@@ -218,6 +227,11 @@ export const TERMS_CLIENT: LegalDocument = {
       paragraphs: [
         "O contratante poderá selecionar o tipo de serviço desejado, bem como informar data, horário, local e demais condições relevantes para a execução. As informações fornecidas deverão refletir fielmente a realidade do local e das necessidades do serviço.",
         "A solicitação não garante aceitação imediata por profissional, estando sujeita à disponibilidade na plataforma. Eventuais inconsistências nas informações poderão impactar o resultado do serviço.",
+        "Depois de confirmado o pagamento, o pedido é oferecido a todos os profissionais verificados e em atividade na região, e fica com o primeiro que aceitar. O contratante é avisado pelo aplicativo e passa a ver o nome do profissional.",
+        {
+          type: "highlight",
+          text: "Enquanto nenhum profissional aceitar o pedido, o contratante pode cancelá-lo pelo aplicativo, sem multa e com reembolso integral.",
+        },
       ],
     },
     {
@@ -249,6 +263,7 @@ export const TERMS_CLIENT: LegalDocument = {
       title: "7. Pagamentos",
       paragraphs: [
         "O pagamento pelo serviço será realizado de forma antecipada por meio da plataforma, permanecendo retido até a conclusão do serviço. A confirmação da execução pelo contratante autoriza o repasse do valor ao profissional, descontadas eventuais taxas da plataforma.",
+        "As formas de pagamento aceitas são Pix e cartão. No cartão, os dados são digitados em página segura da instituição de pagamento parceira; a plataforma não armazena o número do cartão. O pedido que não for pago não é enviado aos profissionais.",
       ],
     },
     {
@@ -364,6 +379,9 @@ export const TERMS_PRO: LegalDocument = {
       title: "4. Aceitação e Execução dos Serviços",
       paragraphs: [
         "Os serviços disponibilizados na plataforma poderão ser livremente aceitos ou recusados pelo profissional, não havendo obrigação mínima de aceitação ou permanência ativa.",
+        "Só recebe e aceita pedidos o profissional com cadastro aprovado (documento de identidade frente e verso e selfie conferidos pela plataforma) e que tenha acessado o aplicativo nos últimos 30 (trinta) dias. O profissional que ficar mais tempo sem acessar volta a receber pedidos assim que abrir o aplicativo.",
+        "Os pedidos pagos são oferecidos ao mesmo tempo a todos os profissionais nessas condições, e ficam com o primeiro que aceitar. O profissional não pode aceitar dois serviços para o mesmo dia e horário.",
+        "O nome, o telefone e o endereço completo do contratante são exibidos ao profissional somente após o aceite, e devem ser usados exclusivamente para a execução daquele serviço.",
         "Uma vez aceito o serviço, o profissional compromete-se a executá-lo com diligência, pontualidade e observância das condições previamente informadas.",
         "A recusa de serviços não enseja penalidade, salvo em casos de comportamento reiterado que comprometa a confiabilidade do sistema.",
       ],
@@ -387,8 +405,10 @@ export const TERMS_PRO: LegalDocument = {
     {
       title: "6. Pagamentos e Remuneração",
       paragraphs: [
-        "A remuneração será definida pelo Profissional dentro das faixas de preço ou categorias disponibilizadas na plataforma. O pagamento será realizado pelo Contratante de forma antecipada e retido pela Plataforma até a conclusão do serviço.",
+        "O preço de cada serviço é o indicado na plataforma para a categoria contratada. Antes de aceitar, o Profissional vê o valor que receberá por aquele pedido e decide livremente se aceita. O pagamento será realizado pelo Contratante de forma antecipada e retido pela Plataforma até a conclusão do serviço.",
         "Após a confirmação da execução, a Plataforma realizará o repasse ao Profissional, descontando a comissão previamente estabelecida e informada.",
+        "A comissão padrão é de 20% (vinte por cento) sobre o valor do serviço. O Profissional pode contratar, se quiser, um plano mensal que reduz a comissão, conforme os valores exibidos no aplicativo na tela de Planos. A contratação de plano é opcional e pode ser cancelada a qualquer tempo, valendo até o fim do período já pago.",
+        "O saldo fica disponível para saque após a avaliação do serviço pelo Contratante ou, na falta dela, em até 48 (quarenta e oito) horas após a conclusão. O saque é feito por Pix para chave de titularidade do próprio Profissional.",
         {
           type: "highlight",
           text: "O Profissional é integralmente responsável por sua regularização tributária e previdenciária. Recomenda-se fortemente a formalização como MEI para garantir direitos previdenciários e fiscais.",
@@ -474,6 +494,10 @@ export const POLICY_CANCELLATION: LegalDocument = {
     {
       title: "3. Cancelamento pelo Contratante",
       paragraphs: [
+        {
+          type: "highlight",
+          text: "Pedido ainda sem profissional: enquanto nenhum profissional tiver aceitado, o cancelamento é sempre sem custo, com reembolso integral.",
+        },
         {
           type: "highlight",
           text: "Sem custo (≥ 3h de antecedência): valor integralmente reembolsado, sem qualquer penalidade.",

@@ -12,6 +12,7 @@ import { InputField } from "@/components/ui/InputField";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { LEGAL_VERSION } from "@/lib/legalContent";
 
 type UserType = "client" | "pro";
 
@@ -125,10 +126,18 @@ export default function Register() {
         return;
       }
 
-      if (comoConheceu) {
+      // Guarda a prova do aceite dos termos (quando e qual versão do texto).
+      {
         const { data: { user: novoUsuario } } = await supabase.auth.getUser();
         if (novoUsuario) {
-          await supabase.from("profiles").update({ como_conheceu: comoConheceu } as never).eq("user_id", novoUsuario.id);
+          await supabase
+            .from("profiles")
+            .update({
+              termos_aceitos_em: new Date().toISOString(),
+              termos_versao: LEGAL_VERSION,
+              ...(comoConheceu ? { como_conheceu: comoConheceu } : {}),
+            } as never)
+            .eq("user_id", novoUsuario.id);
         }
       }
 
@@ -295,7 +304,7 @@ export default function Register() {
               </button>
               <span className="text-xs text-muted-foreground leading-relaxed">
                 Aceito os{" "}
-                <a href="/terms" target="_blank" className="text-primary hover:underline">
+                <a href="/terms?tab=client" target="_blank" className="text-primary hover:underline">
                   termos de uso
                 </a>{" "}
                 e{" "}
@@ -423,11 +432,15 @@ export default function Register() {
                 {acceptTerms && <Check className="w-3 h-3 text-primary-foreground" />}
               </button>
               <span className="text-xs text-muted-foreground leading-relaxed">
-                Aceito os{" "}
-                <a href="/terms" target="_blank" className="text-primary hover:underline">
-                  termos
+                Li e concordo com os{" "}
+                <a href="/terms?tab=pro" target="_blank" className="text-primary hover:underline">
+                  Termos do Profissional
+                </a>
+                , a{" "}
+                <a href="/terms?tab=cancellation" target="_blank" className="text-primary hover:underline">
+                  política de cancelamento
                 </a>{" "}
-                e{" "}
+                e a{" "}
                 <a href="/privacy" target="_blank" className="text-primary hover:underline">
                   política de privacidade
                 </a>

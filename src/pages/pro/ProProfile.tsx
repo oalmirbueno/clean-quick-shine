@@ -260,6 +260,7 @@ export default function ProProfile() {
     { icon: Calendar, label: "Disponibilidade", path: "/pro/availability" },
     { icon: Wallet, label: "Saque", path: "/pro/withdraw" },
     { icon: HelpCircle, label: "Suporte", path: "/pro/support" },
+    { icon: FileText, label: "Termos de uso", path: "/terms?tab=pro" },
     { icon: Settings, label: "Configurações", path: "/settings" },
   ];
 
