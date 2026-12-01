@@ -33,3 +33,20 @@ Pedido mais rápido e agenda nova para as diaristas.
 
 - Atualizar o app num Android e abrir a aba Agenda da diarista: tem que aparecer o calendário.
 - Fazer um pedido com as contas de teste (`.env.e2e.local`) e aceitar pela diarista de teste.
+
+## Como foi gerado de fato (01/12/2026): neste computador, sem Codemagic
+
+Enviado ao Play Console em Produção como **4 (1.0.2)** e mandado para análise em 01/12/2026.
+Cópia do pacote: `Documents/JaLimpo-Lojas/builds/app-release-1.0.2-build4.aab`.
+
+Ferramentas em `C:\AI\android-build` (Java 21 da Adoptium em `jdk\`, SDK do Android em `sdk\`).
+Para repetir numa próxima versão, no Git Bash, dentro de `app-src`:
+
+1. Trocar `versionName` em `android/app/build.gradle`.
+2. Definir `JAVA_HOME` e `ANDROID_HOME` para as pastas acima.
+3. Definir `CM_KEYSTORE_PATH`, `CM_KEY_ALIAS`, `CM_KEYSTORE_PASSWORD` e `CM_KEY_PASSWORD`
+   a partir de `Documents/JaLimpo-Lojas/chaves/SENHA-CHAVE-UPLOAD.txt` (só na sessão, nunca em arquivo do projeto).
+4. `BUILD_NUMBER` = último número do Play + 1 e `VITE_NATIVE_PUSH=1`.
+5. Copiar `chaves/google-services.json` para `android/app/` (fica fora do git).
+6. `npx vite build` → `npx cap sync android` → `cd android && ./gradlew.bat bundleRelease --no-daemon`.
+7. O pacote sai em `android/app/build/outputs/bundle/release/app-release.aab`.
