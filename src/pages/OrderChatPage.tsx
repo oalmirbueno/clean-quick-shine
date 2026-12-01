@@ -35,6 +35,8 @@ function initials(name?: string | null) {
     .join("");
 }
 
+const TEM_CONTATO = /(\+?(\d[\s().-]*){7,}\d)|wa\.me|whatsapp\.com|[\w.+-]+\s*@\s*[\w-]+\.[a-z]{2,}/i;
+
 export default function OrderChatPage() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -106,6 +108,10 @@ export default function OrderChatPage() {
   const handleSend = async () => {
     if (sending) return;
     if (!text.trim() && !file) return;
+    // O servidor esconde telefone, e-mail e link de WhatsApp; aqui só avisamos.
+    if (TEM_CONTATO.test(text)) {
+      toast.warning("Telefone e outros contatos não aparecem no chat. Combine tudo por aqui mesmo.");
+    }
     setSending(true);
     await send(text, file, activeRole);
     setText("");
@@ -376,6 +382,9 @@ ${motivo.trim()}`,
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-[18px] h-[18px]" />}
           </button>
         </div>
+        <p className="mt-1.5 text-center text-[10.5px] text-muted-foreground/80">
+          Para sua segurança, telefone e outros contatos não aparecem no chat.
+        </p>
       </div>
     </div>
   );
