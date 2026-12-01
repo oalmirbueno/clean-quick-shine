@@ -50,3 +50,9 @@ Para repetir numa próxima versão, no Git Bash, dentro de `app-src`:
 5. Copiar `chaves/google-services.json` para `android/app/` (fica fora do git).
 6. `npx vite build` → `npx cap sync android` → `cd android && ./gradlew.bat bundleRelease --no-daemon`.
 7. O pacote sai em `android/app/build/outputs/bundle/release/app-release.aab`.
+
+## 1.0.3 substituiu a 1.0.2 (01/12/2026, mesma noite)
+
+O Almir pediu para tirar o telefone entre cliente e diarista (para não combinarem por fora).
+A 1.0.2 ainda estava em análise; foi enviada a **5 (1.0.3)** no lugar e a análise do Google reiniciou.
+Cópia: `Documents/JaLimpo-Lojas/builds/app-release-1.0.3-build5.aab`. Próximo `BUILD_NUMBER`: 6.
