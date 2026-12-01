@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { downloadRefundReceipt, buildProtocol } from "@/lib/refundReceipt";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { parseLocalDate } from "@/lib/utils";
 
 function extractRefundReason(notes: string | null | undefined): string | undefined {
   if (!notes) return undefined;
@@ -83,7 +84,7 @@ export default function ClientOrderDetail() {
 
   const formatDate = (dateStr: string) => {
     try {
-      const date = new Date(dateStr);
+      const date = parseLocalDate(dateStr); // sem isto a data aparecia um dia antes
       return format(date, "EEEE, dd 'de' MMMM", { locale: ptBR });
     } catch {
       return dateStr;
@@ -227,7 +228,7 @@ export default function ClientOrderDetail() {
               </div>
               <div className="flex-1">
                 <p className="text-xs text-muted-foreground">Data e horário</p>
-                <p className="text-foreground font-medium capitalize">{formatDate(order.scheduled_date)}</p>
+                <p className="text-foreground font-medium first-letter:uppercase">{formatDate(order.scheduled_date)}</p>
                 <p className="text-sm text-muted-foreground">às {formatTime(order.scheduled_time)}</p>
               </div>
             </div>
@@ -258,13 +259,13 @@ export default function ClientOrderDetail() {
                   <span className="text-foreground">R$ {Number(order.base_price).toFixed(2).replace(".", ",")}</span>
                 </div>
               )}
-              {order.zone_fee && Number(order.zone_fee) > 0 && (
+              {Number(order.zone_fee) > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Taxa da zona</span>
                   <span className="text-foreground">R$ {Number(order.zone_fee).toFixed(2).replace(".", ",")}</span>
                 </div>
               )}
-              {order.discount && Number(order.discount) > 0 && (
+              {Number(order.discount) > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Desconto</span>
                   <span className="text-primary">-R$ {Number(order.discount).toFixed(2).replace(".", ",")}</span>

@@ -19,7 +19,12 @@ export function InstallBanner() {
     // Nunca na página de instalar nem nas telas de entrada (lá ele cobriria o
     // formulário); aparece depois que a pessoa já entrou.
     const p = location.pathname;
-    if (p === "/" || p === "/app" || p.startsWith("/install") || p.startsWith("/admin") || p.startsWith("/grupo") || ["/login", "/register", "/forgot-password", "/reset-password", "/onboarding"].some((r) => p.startsWith(r))) return;
+    // Só na tela inicial: nas outras ele cobria o título e o botão de voltar
+    // bem no meio do pedido.
+    if (p !== "/client/home" && p !== "/pro/home") {
+      setShow(false);
+      return;
+    }
 
     // Never show in standalone/PWA mode
     if (window.matchMedia("(display-mode: standalone)").matches) return;

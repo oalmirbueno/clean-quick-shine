@@ -348,7 +348,8 @@ export function useAcceptOrder() {
         .in("status", ["scheduled", "matching"])
         .select("id");
 
-      if (error) throw error;
+      // O banco explica o motivo (ex.: já tem serviço nesse horário).
+      if (error) throw new Error(/serviço nesse dia|não está liberado/.test(error.message) ? error.message : "Erro ao aceitar pedido. Tente novamente.");
       // RLS/concorrência: se nenhuma linha foi atualizada, o pedido já foi
       // aceito por outra diarista ou o pro ainda não tem permissão para aceitar.
       // Sem esta checagem o app mostrava "Pedido aceito com sucesso!" falsamente.
@@ -366,7 +367,8 @@ export function useAcceptOrder() {
     },
     onError: (error) => {
       console.error("Error accepting order:", error);
-      toast.error("Erro ao aceitar pedido. Tente novamente.");
+      toast.error(error.message || "Erro ao aceitar pedido. Tente novamente.");
+      queryClient.invalidateQueries({ queryKey: ["available_orders_for_pro"] });
     },
   });
 }

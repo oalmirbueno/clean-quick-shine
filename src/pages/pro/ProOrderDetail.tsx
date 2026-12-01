@@ -10,7 +10,7 @@ import { useOrder } from "@/hooks/useOrders";
 import { useUpdateOrderStatus } from "@/hooks/useUpdateOrderStatus";
 import { useProLocationTracking } from "@/hooks/useProLocationTracking";
 import { useAuth } from "@/contexts/AuthContext";
-import { cn } from "@/lib/utils";
+import { cn, parseLocalDate } from "@/lib/utils";
 import { ganhoDiarista } from "@/lib/ganhoDiarista";
 
 export default function ProOrderDetail() {
@@ -36,7 +36,7 @@ export default function ProOrderDetail() {
   };
 
   const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
+    const date = parseLocalDate(dateStr); // sem isto a data aparecia um dia antes
     return date.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
   };
 
@@ -78,8 +78,8 @@ export default function ProOrderDetail() {
   ];
   const currentStepIndex = statusSteps.findIndex(s => s.key === status);
 
-  const clientName = order.pro_profile?.full_name || "Cliente";
-  const clientAvatar = order.pro_profile?.avatar_url;
+  const clientName = order.client_profile?.full_name || "Cliente";
+  const clientAvatar = order.client_profile?.avatar_url;
 
   return (
     <div className="h-full bg-background flex flex-col safe-top">
@@ -177,9 +177,9 @@ export default function ProOrderDetail() {
               >
                 <MessageCircle className="w-5 h-5 text-primary" />
               </button>
-              {order.pro_profile?.phone && (
+              {order.client_profile?.phone && (
                 <a
-                  href={`tel:${order.pro_profile.phone}`}
+                  href={`tel:${order.client_profile.phone}`}
                   className="size-10 rounded-full bg-accent flex items-center justify-center hover:bg-accent/70 transition-colors"
                   aria-label="Ligar"
                 >
@@ -217,7 +217,7 @@ export default function ProOrderDetail() {
               </div>
               <div className="flex-1">
                 <p className="text-xs text-muted-foreground">Data e horário</p>
-                <p className="text-foreground font-medium capitalize">{formatDate(order.scheduled_date)}</p>
+                <p className="text-foreground font-medium first-letter:uppercase">{formatDate(order.scheduled_date)}</p>
                 <p className="text-sm text-muted-foreground">às {formatTime(order.scheduled_time)}</p>
               </div>
             </div>

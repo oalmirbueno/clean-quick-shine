@@ -55,8 +55,18 @@ export default function ProHome() {
   const [proLocation, setProLocation] = useState<{ lat: number; lng: number } | null>(null);
 
   useEffect(() => {
-    if (isAvailable && pushSupported && pushPermission === "default") pushSubscribe();
-  }, [isAvailable, pushSupported, pushPermission]);
+    if (pushSupported && pushPermission === "default") pushSubscribe();
+  }, [pushSupported, pushPermission]);
+
+  // Marca presença: só diarista que abriu o app nos últimos 30 dias conta
+  // como "em operação" e recebe pedido (o banco grava a data sozinho).
+  useEffect(() => {
+    if (!user?.id) return;
+    void supabase
+      .from("pro_profiles")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("user_id", user.id);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!availableOrders || availableOrders.length === 0) { prevOrderCountRef.current = 0; return; }

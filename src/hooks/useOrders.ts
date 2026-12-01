@@ -109,7 +109,14 @@ export function useOrder(orderId: string | null) {
         proProfile = { ...profileRes.data, ...proProRes.data };
       }
 
-      return { ...order, pro_profile: proProfile };
+      // Dados da cliente (a diarista só consegue ler depois de aceitar o pedido).
+      const { data: clientProfile } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, avatar_url, phone")
+        .eq("user_id", order.client_id)
+        .maybeSingle();
+
+      return { ...order, pro_profile: proProfile, client_profile: clientProfile };
     },
     enabled: !!orderId,
   });
