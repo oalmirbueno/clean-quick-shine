@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { Search, UserCheck, AlertCircle, MapPin, Star, X } from "lucide-react";
+import { Search, UserCheck, AlertCircle, MapPin, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface MatchingState {
@@ -15,22 +15,10 @@ interface MatchingState {
   addressId: string;
 }
 
-interface FoundPro {
-  user_id: string;
-  rating: number | null;
-  jobs_done: number | null;
-  verified: boolean | null;
-  available_now: boolean | null;
-  full_name: string;
-  avatar_url: string | null;
-  distance_km: number | null;
-  same_zone: boolean;
-}
-
 const messages = [
-  "Buscando profissionais próximas",
-  "Verificando disponibilidade",
-  "Priorizando avaliações",
+  "Buscando diaristas na sua região",
+  "Conferindo quem atende o seu bairro",
+  "Separando as verificadas",
   "Quase lá",
 ];
 
@@ -43,7 +31,7 @@ export default function ClientMatching() {
     "searching",
   );
   const { forwardGeocode } = useGeocode();
-  const [foundPro, setFoundPro] = useState<FoundPro | null>(null);
+  const [qtdDiaristas, setQtdDiaristas] = useState(0);
   const [progress, setProgress] = useState(0);
   const [reason, setReason] = useState<string>("");
   const [msgIdx, setMsgIdx] = useState(0);
@@ -115,6 +103,28 @@ export default function ClientMatching() {
         }
       }
 
+      // O localizador não achou a rua, mas a cidade é atendida: usa o centro
+      // da praça para o pedido seguir (o endereço escrito continua o mesmo).
+      if (address && (address.lat == null || address.lng == null)) {
+        const cidade = (address.city || "").trim().toLowerCase();
+        const { data: pracasAtivas } = await supabase
+          .from("zones")
+          .select("name, center_lat, center_lng")
+          .eq("active", true);
+        const praca = (pracasAtivas || []).find(
+          (z) => (z.name || "").trim().toLowerCase() === cidade && z.center_lat != null && z.center_lng != null,
+        );
+        if (praca) {
+          const { data: corrigido } = await supabase
+            .from("addresses")
+            .update({ lat: praca.center_lat, lng: praca.center_lng })
+            .eq("id", address.id)
+            .select("lat, lng, zone_id")
+            .maybeSingle();
+          Object.assign(address, corrigido ?? { lat: praca.center_lat, lng: praca.center_lng });
+        }
+      }
+
       if (addrErr || !address) {
         setReason("Endereço inválido.");
         setProgress(100);
@@ -125,7 +135,7 @@ export default function ClientMatching() {
       if (address.lat == null || address.lng == null) {
         void registrarSemDiarista("endereco_sem_coordenada", address.city, address.state);
         setReason(
-          "Seu endereço não tem coordenadas. Edite-o e selecione no mapa.",
+          "Não conseguimos localizar este endereço. Abra o endereço, confira rua, número e cidade e marque o ponto no mapa.",
         );
         setProgress(100);
         setTimeout(() => setStatus("not_found"), 400);
@@ -190,7 +200,7 @@ export default function ClientMatching() {
         const naPraca = cidade.toLowerCase() === EMPRESA.cidade.split("/")[0].toLowerCase();
         setReason(
           naPraca
-            ? `Nenhuma profissional disponível em ${cidade}/${address.state} no momento. Tente outro dia ou horário.`
+            ? `Ainda não temos diarista aprovada em ${cidade}/${address.state}. Fale com a gente pelo suporte que resolvemos.`
             : `Por enquanto o Já Limpo atende só em ${EMPRESA.cidade}. Guardamos o seu interesse em ${cidade}/${address.state} e avisaremos quando chegarmos aí.`,
         );
         setProgress(100);
@@ -198,38 +208,8 @@ export default function ClientMatching() {
         return;
       }
 
-      const best = candidates[0];
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, avatar_url")
-        .eq("user_id", best.user_id)
-        .maybeSingle();
-
-      try {
-        await supabase.from("matching_logs").insert({
-          order_id: state!.addressId,
-          chosen_pro_id: best.user_id,
-          candidates: candidates.map((c: any) => ({
-            user_id: c.user_id,
-            rating: c.rating,
-            distance_km: c.distance_km,
-            same_zone: c.same_zone,
-          })),
-          reason: best.same_zone
-            ? "same_zone"
-            : `radius_${Math.round(best.distance_km ?? 0)}km`,
-        });
-      } catch (e) {
-        console.warn("[matching] log skip:", e);
-      }
-
       setProgress(100);
-      setFoundPro({
-        ...best,
-        full_name: profile?.full_name || "Profissional",
-        avatar_url: profile?.avatar_url || null,
-      });
+      setQtdDiaristas(candidates.length);
       setTimeout(() => setStatus("found"), 400);
     } catch (error) {
       setReason("Erro inesperado. Tente novamente.");
@@ -327,7 +307,7 @@ export default function ClientMatching() {
             </motion.div>
           )}
 
-          {status === "found" && foundPro && (
+          {status === "found" && (
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -341,63 +321,34 @@ export default function ClientMatching() {
                   transition={{ type: "spring", stiffness: 260, damping: 18 }}
                   className="w-16 h-16 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center mx-auto mb-4"
                 >
-                  <UserCheck
-                    className="w-8 h-8 text-primary"
-                    strokeWidth={2.2}
-                  />
+                  <UserCheck className="w-8 h-8 text-primary" strokeWidth={2.2} />
                 </motion.div>
                 <h1 className="text-[20px] font-semibold text-foreground leading-tight">
-                  Encontramos uma profissional
+                  Temos diaristas para você
                 </h1>
                 <p className="text-[13px] text-muted-foreground mt-1">
-                  Verificada e próxima de você
+                  {qtdDiaristas === 1
+                    ? "1 diarista verificada atende a sua região"
+                    : `${qtdDiaristas} diaristas verificadas atendem a sua região`}
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-border/60 bg-card p-5 mb-6 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-semibold text-lg shrink-0">
-                    {foundPro.full_name?.charAt(0)?.toUpperCase() || "P"}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-foreground text-[16px] truncate leading-tight">
-                      {foundPro.full_name}
-                    </p>
-                    <div className="flex items-center gap-1.5 mt-1 text-[12px] text-muted-foreground">
-                      <span className="inline-flex items-center gap-0.5 text-amber-500 font-medium">
-                        <Star className="w-3.5 h-3.5 fill-amber-500" />
-                        {foundPro.rating?.toFixed(1) || "5.0"}
-                      </span>
-                      <span>·</span>
-                      <span>{foundPro.jobs_done || 0} serviços</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-4 border-t border-border/60 flex items-center gap-1.5 text-[12px] text-primary font-medium">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {foundPro.same_zone
-                    ? "Mesma região que você"
-                    : `A ${(foundPro.distance_km ?? 0).toFixed(1)} km de você`}
-                </div>
+              <div className="rounded-3xl border border-border/60 bg-card p-5 mb-6 shadow-sm space-y-3 text-[13px] text-muted-foreground leading-relaxed">
+                <p className="flex gap-2">
+                  <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  Depois do pagamento, avisamos todas na hora.
+                </p>
+                <p className="flex gap-2">
+                  <UserCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  A primeira que aceitar fica com o seu pedido, e você recebe o nome dela no app.
+                </p>
               </div>
 
               <PrimaryButton
                 fullWidth
-                onClick={() => {
-                  navigate("/client/offer", {
-                    state: {
-                      ...state,
-                      proId: foundPro.user_id,
-                      proName: foundPro.full_name,
-                      proRating: foundPro.rating,
-                      proJobsDone: foundPro.jobs_done,
-                      distanceKm: foundPro.distance_km,
-                    },
-                  });
-                }}
+                onClick={() => navigate("/client/offer", { state: { ...state } })}
               >
-                Ver oferta
+                Ver valor e continuar
               </PrimaryButton>
             </motion.div>
           )}
@@ -415,7 +366,7 @@ export default function ClientMatching() {
                 />
               </div>
               <h1 className="text-[20px] font-semibold text-foreground mb-2 leading-tight">
-                Nenhuma profissional disponível
+                Não deu para seguir com o pedido
               </h1>
               <p className="text-[13px] text-muted-foreground mb-8 leading-relaxed">
                 {reason ||

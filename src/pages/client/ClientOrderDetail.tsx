@@ -153,6 +153,23 @@ export default function ClientOrderDetail() {
 
       <main className="flex-1 overflow-y-auto pb-24 animate-fade-in">
         <div className="p-4 space-y-3">
+          {order.status === "draft" && (
+            <section className="p-4 rounded-2xl border border-warning/30 bg-warning/5">
+              <p className="font-semibold text-foreground text-sm">Este pedido ainda não foi pago</p>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                Ele só vai para as diaristas depois do pagamento. Se você não quer mais, é só cancelar.
+              </p>
+            </section>
+          )}
+          {!order.pro_id && (order.status === "scheduled" || order.status === "matching") && (
+            <section className="p-4 rounded-2xl border border-primary/25 bg-primary/5">
+              <p className="font-semibold text-foreground text-sm">Pagamento confirmado ✅</p>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                Já avisamos as diaristas da sua região. Assim que uma aceitar, você recebe um aviso
+                e o nome dela aparece aqui.
+              </p>
+            </section>
+          )}
           {/* Pro Card */}
           {order.pro_id && (
             <section className="p-4 bg-card rounded-2xl border border-border/60 shadow-sm">
@@ -320,6 +337,20 @@ export default function ClientOrderDetail() {
       </main>
 
       {/* Bottom Action */}
+      {order.status === "draft" && (
+        <div className="p-4 bg-card/95 backdrop-blur-md border-t border-border/60 safe-bottom space-y-2">
+          <PrimaryButton fullWidth onClick={() => navigate(`/client/checkout?orderId=${order.id}`)}>
+            Pagar agora · R$ {Number(order.total_price).toFixed(2).replace(".", ",")}
+          </PrimaryButton>
+          <button
+            onClick={() => navigate(`/client/cancel/${order.id}`)}
+            className="w-full h-10 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Cancelar este pedido
+          </button>
+        </div>
+      )}
+
       {order.status && ["confirmed", "en_route", "in_progress"].includes(order.status) && (
         <div className="p-4 bg-card/95 backdrop-blur-md border-t border-border/60 safe-bottom">
           <PrimaryButton

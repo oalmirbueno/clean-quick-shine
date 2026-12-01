@@ -109,12 +109,18 @@ function PaymentStep({
   serviceName: string;
   onPaymentCreated: (result: any) => void;
 }) {
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
+  // Pix já vem marcado: o botão de pagar aparece sem a pessoa procurar.
+  const [method, setMethod] = useState<PaymentMethod | null>("PIX");
   const createPayment = useCreatePayment();
 
   const handlePay = async () => {
     if (!method) return;
-    const result = await createPayment.mutateAsync({ orderId, billingType: method });
+    let result;
+    try {
+      result = await createPayment.mutateAsync({ orderId, billingType: method });
+    } catch {
+      return; // o aviso do erro já apareceu; a pessoa continua nesta etapa
+    }
     // Cartão: os dados são digitados na página segura do Asaas, nunca no app.
     if (method === "CREDIT_CARD" && result?.payment?.invoiceUrl) {
       window.open(result.payment.invoiceUrl, "_blank");
@@ -380,6 +386,7 @@ export default function ClientCheckout() {
   const [step, setStep] = useState<"cpf" | "payment" | "confirmation">("cpf");
   const [paymentResult, setPaymentResult] = useState<any>(null);
   const [escolherDeNovo, setEscolherDeNovo] = useState(false);
+  const [cpfFeito, setCpfFeito] = useState(false);
 
   // Definir step inicial baseado no estado
   useEffect(() => {
@@ -387,12 +394,12 @@ export default function ClientCheckout() {
 
     if (existingPayment && existingPayment.status !== "cancelled") {
       setStep("confirmation");
-    } else if (hasCustomer) {
+    } else if (hasCustomer || cpfFeito) {
       setStep("payment");
     } else {
       setStep("cpf");
     }
-  }, [hasCustomer, customerLoading, existingPayment, escolherDeNovo]);
+  }, [hasCustomer, cpfFeito, customerLoading, existingPayment, escolherDeNovo]);
 
   if (!orderId) {
     return (
@@ -430,10 +437,7 @@ export default function ClientCheckout() {
           <div className="mx-auto max-w-lg">
             <div className="flex items-center gap-3">
               <button
-                onClick={() => {
-                  if (step === "payment") setStep("cpf");
-                  else navigate(-1);
-                }}
+                onClick={() => navigate(-1)}
                 className="w-10 h-10 rounded-full bg-card border border-border/60 flex items-center justify-center text-foreground hover:bg-accent transition-colors shadow-sm"
                 aria-label="Voltar"
               >
@@ -472,7 +476,16 @@ export default function ClientCheckout() {
         {/* Content */}
         <main className="flex-1 overflow-y-auto">
           {step === "cpf" && (
-            <CpfStep onComplete={() => setStep("payment")} />
+            <CpfStep onComplete={() => { setCpfFeito(true); setStep("payment"); }} />
+          )}
+
+          {step === "payment" && !order && (
+            <div className="flex flex-col items-center text-center gap-4 p-10">
+              <p className="text-muted-foreground">
+                Não conseguimos abrir este pedido. Confira sua internet e tente de novo.
+              </p>
+              <PrimaryButton onClick={() => navigate("/client/orders")}>Ver meus pedidos</PrimaryButton>
+            </div>
           )}
 
           {step === "payment" && order && (

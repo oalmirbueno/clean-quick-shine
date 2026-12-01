@@ -399,14 +399,6 @@ export default function ProHome() {
                   <p className="text-sm font-medium text-foreground">Verificação pendente</p>
                   <p className="text-xs text-muted-foreground mt-1">Complete a verificação para receber pedidos</p>
                 </div>
-              ) : !isAvailable ? (
-                <div className="p-8 bg-card rounded-2xl border border-border/60 text-center shadow-sm">
-                  <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-3">
-                    <Radio className="w-6 h-6 text-muted-foreground" />
-                  </div>
-                  <p className="text-sm font-medium text-foreground">Você está offline</p>
-                  <p className="text-xs text-muted-foreground mt-1">Ative sua disponibilidade para receber</p>
-                </div>
               ) : isLoadingOrders ? (
                 <div className="p-8 bg-card rounded-2xl border border-border/60 text-center shadow-sm">
                   <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto" />

@@ -161,7 +161,9 @@ export default function ClientOrderTracking() {
 
   const statusLabel = (() => {
     switch (order.status) {
-      case "confirmed": return "Aguardando profissional";
+      case "scheduled":
+      case "matching": return "Pagamento confirmado · avisando as diaristas";
+      case "confirmed": return "Diarista confirmada";
       case "en_route": return "Profissional a caminho";
       case "in_progress": return "Serviço em andamento";
       case "completed": return "Serviço concluído";

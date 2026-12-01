@@ -49,6 +49,9 @@ export function useCreateAsaasCustomer() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
+      // Sem isto o checkout continuava achando que faltava o CPF e voltava
+      // para a primeira etapa em vez de mostrar o pagamento.
+      queryClient.setQueryData(["asaas_customer", user?.id], true);
       toast.success("CPF cadastrado com sucesso!");
     },
     onError: (error: Error) => {

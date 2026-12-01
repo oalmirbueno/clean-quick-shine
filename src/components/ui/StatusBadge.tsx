@@ -10,7 +10,7 @@ interface StatusBadgeProps {
 
 const statusConfig: Record<string, { label: string; variant: string }> = {
   // Order statuses
-  draft: { label: "Rascunho", variant: "bg-muted text-muted-foreground" },
+  draft: { label: "Falta pagar", variant: "bg-warning/10 text-warning" },
   scheduled: { label: "Agendado", variant: "bg-accent text-accent-foreground" },
   matching: { label: "Buscando", variant: "bg-warning/10 text-warning" },
   confirmed: { label: "Confirmado", variant: "bg-primary/10 text-primary" },

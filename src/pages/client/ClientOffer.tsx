@@ -9,12 +9,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft,
-  Star,
   ShieldCheck,
   Clock,
   Calendar,
   Loader2,
-  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,11 +21,6 @@ interface OfferState {
   date: string;
   time: string;
   addressId: string;
-  proId: string;
-  proName: string;
-  proRating: number;
-  proJobsDone?: number;
-  distanceKm?: number;
 }
 
 export default function ClientOffer() {
@@ -67,7 +60,7 @@ export default function ClientOffer() {
     },
   });
 
-  if (!state?.serviceId || !state?.proId) {
+  if (!state?.serviceId || !state?.addressId) {
     return (
       <PageTransition>
         <div className="h-full bg-background flex items-center justify-center p-6">
@@ -94,7 +87,9 @@ export default function ClientOffer() {
         addressId: state.addressId,
         scheduledDate: state.date,
         scheduledTime: state.time,
-        proId: state.proId,
+        // Sem diarista reservada: depois do pagamento o pedido vai para
+        // todas as aprovadas e a primeira que aceitar fica com ele.
+        proId: null,
       });
 
       if (result?.orderId) {
@@ -167,36 +162,18 @@ export default function ClientOffer() {
               animate={{ opacity: 1, y: 0 }}
               className="rounded-3xl border border-border/60 bg-card p-6 shadow-sm text-center"
             >
-              <div className="relative w-24 h-24 mx-auto mb-4">
-                <div className="w-24 h-24 rounded-full bg-primary/10 border-2 border-primary/25 flex items-center justify-center text-primary font-bold text-4xl">
-                  {state.proName?.charAt(0)?.toUpperCase() || "P"}
-                </div>
-                <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center border-4 border-card">
-                  <ShieldCheck className="w-4 h-4" strokeWidth={2.5} />
-                </span>
+              <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-primary/10 border-2 border-primary/25 flex items-center justify-center">
+                <ShieldCheck className="w-9 h-9 text-primary" strokeWidth={2.2} />
               </div>
 
               <h2 className="text-[20px] font-semibold text-foreground leading-tight tracking-tight">
-                {state.proName}
+                Diarista verificada Já Limpo
               </h2>
 
-              <div className="flex items-center justify-center gap-2 mt-2 text-[13px] text-muted-foreground">
-                <span className="inline-flex items-center gap-0.5 text-amber-500 font-semibold">
-                  <Star className="w-4 h-4 fill-amber-500" />
-                  {state.proRating?.toFixed(1) || "5.0"}
-                </span>
-                {state.proJobsDone !== undefined && (
-                  <>
-                    <span>·</span>
-                    <span>{state.proJobsDone} serviços</span>
-                  </>
-                )}
-              </div>
-
-              <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11.5px] font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2.5} />
-                Profissional verificada
-              </div>
+              <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed max-w-[280px] mx-auto">
+                Depois do pagamento avisamos as diaristas da sua região. A primeira que aceitar
+                fica com o pedido e o nome dela aparece aqui no app.
+              </p>
             </motion.div>
 
             {/* Details */}
@@ -220,13 +197,6 @@ export default function ClientOffer() {
                 label="Duração estimada"
                 value={`${service?.duration_hours || 0} horas`}
               />
-              {state.distanceKm !== undefined && state.distanceKm !== null && (
-                <DetailRow
-                  icon={MapPin}
-                  label="Distância"
-                  value={`${state.distanceKm.toFixed(1)} km`}
-                />
-              )}
             </motion.div>
 
             {/* Price */}
@@ -269,7 +239,7 @@ export default function ClientOffer() {
                   Criando pedido...
                 </span>
               ) : (
-                <>Aceitar e pagar · R$ {totalPrice.toFixed(2).replace(".", ",")}</>
+                <>Continuar para o pagamento · R$ {totalPrice.toFixed(2).replace(".", ",")}</>
               )}
             </PrimaryButton>
             <button
@@ -277,7 +247,7 @@ export default function ClientOffer() {
               disabled={isCreating}
               className="w-full h-11 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
             >
-              Recusar oferta
+              Agora não
             </button>
           </div>
         </div>
