@@ -177,15 +177,6 @@ export default function ProOrderDetail() {
               >
                 <MessageCircle className="w-5 h-5 text-primary" />
               </button>
-              {order.client_profile?.phone && (
-                <a
-                  href={`tel:${order.client_profile.phone}`}
-                  className="size-10 rounded-full bg-accent flex items-center justify-center hover:bg-accent/70 transition-colors"
-                  aria-label="Ligar"
-                >
-                  <Phone className="w-5 h-5 text-foreground" />
-                </a>
-              )}
             </div>
 
             {order.notes && (

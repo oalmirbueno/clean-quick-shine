@@ -107,10 +107,11 @@ export function useAssignedOrders() {
 
       // Fetch client names
       const clientIds = [...new Set(orders.map(o => o.client_id))];
-      const { data: profiles } = await supabase
-        .from("profiles")
+      const { data: pessoas } = await supabase
+        .from("pessoas_dos_meus_pedidos" as never)
         .select("user_id, full_name")
         .in("user_id", clientIds);
+      const profiles = pessoas as unknown as { user_id: string; full_name: string | null }[] | null;
 
       const profileMap = new Map(profiles?.map(p => [p.user_id, p.full_name]) || []);
 

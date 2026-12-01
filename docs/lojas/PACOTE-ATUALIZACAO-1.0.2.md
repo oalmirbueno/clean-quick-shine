@@ -10,7 +10,7 @@ novas para quem usa o app instalado pela Play Store.
 | Pedido pago vai para todas as diaristas em operação; a primeira que aceitar fica com ele | Cliente e diarista |
 | Agenda da diarista virou calendário (serviços dela, pedidos disponíveis, quanto recebe na semana) | Diarista |
 | Diarista vê os pedidos sem precisar ligar o botão "online" | Diarista |
-| Tela do serviço mostra nome e telefone da cliente | Diarista |
+| Tela do serviço mostra o nome da cliente; telefone não aparece para nenhum dos lados (contato só pelo chat) | Cliente e diarista |
 | Pagamento segue direto depois do CPF, com Pix já marcado | Cliente |
 | Pedido não pago aparece como "Falta pagar", com Pagar agora e Cancelar | Cliente |
 | Data do pedido não aparece mais um dia antes | Cliente e diarista |

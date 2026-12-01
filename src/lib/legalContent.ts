@@ -381,7 +381,7 @@ export const TERMS_PRO: LegalDocument = {
         "Os serviços disponibilizados na plataforma poderão ser livremente aceitos ou recusados pelo profissional, não havendo obrigação mínima de aceitação ou permanência ativa.",
         "Só recebe e aceita pedidos o profissional com cadastro aprovado (documento de identidade frente e verso e selfie conferidos pela plataforma) e que tenha acessado o aplicativo nos últimos 30 (trinta) dias. O profissional que ficar mais tempo sem acessar volta a receber pedidos assim que abrir o aplicativo.",
         "Os pedidos pagos são oferecidos ao mesmo tempo a todos os profissionais nessas condições, e ficam com o primeiro que aceitar. O profissional não pode aceitar dois serviços para o mesmo dia e horário.",
-        "O nome, o telefone e o endereço completo do contratante são exibidos ao profissional somente após o aceite, e devem ser usados exclusivamente para a execução daquele serviço.",
+        "O nome e o endereço completo do contratante são exibidos ao profissional somente após o aceite, e devem ser usados exclusivamente para a execução daquele serviço. A plataforma não informa o telefone do contratante ao profissional, nem o do profissional ao contratante: a comunicação sobre o serviço é feita pelo chat do aplicativo.",
         "Uma vez aceito o serviço, o profissional compromete-se a executá-lo com diligência, pontualidade e observância das condições previamente informadas.",
         "A recusa de serviços não enseja penalidade, salvo em casos de comportamento reiterado que comprometa a confiabilidade do sistema.",
       ],

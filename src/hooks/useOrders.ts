@@ -53,10 +53,10 @@ export function useClientOrders() {
       let proProfiles: { user_id: string; full_name: string | null; avatar_url: string | null }[] = [];
       if (proIds.length > 0) {
         const { data } = await supabase
-          .from("profiles")
+          .from("pessoas_dos_meus_pedidos" as never)
           .select("user_id, full_name, avatar_url")
           .in("user_id", proIds);
-        proProfiles = data || [];
+        proProfiles = (data as unknown as typeof proProfiles) || [];
       }
 
       const mappedOrders = orders.map(order => ({
@@ -103,18 +103,20 @@ export function useOrder(orderId: string | null) {
       let proProfile = null;
       if (order.pro_id) {
         const [profileRes, proProRes] = await Promise.all([
-          supabase.from("profiles").select("user_id, full_name, avatar_url, phone").eq("user_id", order.pro_id).maybeSingle(),
+          // sem telefone: cliente e diarista conversam pelo chat do app
+          supabase.from("pessoas_dos_meus_pedidos" as never).select("user_id, full_name, avatar_url").eq("user_id", order.pro_id).maybeSingle(),
           supabase.from("pro_profiles").select("rating, jobs_done, verified").eq("user_id", order.pro_id).maybeSingle(),
         ]);
-        proProfile = { ...profileRes.data, ...proProRes.data };
+        proProfile = { ...(profileRes.data as unknown as { user_id: string; full_name: string | null; avatar_url: string | null } | null), ...proProRes.data };
       }
 
       // Dados da cliente (a diarista só consegue ler depois de aceitar o pedido).
-      const { data: clientProfile } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, avatar_url, phone")
+      const { data: clienteVisao } = await supabase
+        .from("pessoas_dos_meus_pedidos" as never)
+        .select("user_id, full_name, avatar_url")
         .eq("user_id", order.client_id)
         .maybeSingle();
+      const clientProfile = clienteVisao as unknown as { user_id: string; full_name: string | null; avatar_url: string | null } | null;
 
       return { ...order, pro_profile: proProfile, client_profile: clientProfile };
     },
@@ -146,10 +148,11 @@ export function useProOrders() {
 
       // Fetch client profiles separately (cross-user RLS)
       const clientIds = [...new Set(orders.map(o => o.client_id))];
-      const { data: clientProfiles } = await supabase
-        .from("profiles")
-        .select("user_id, full_name, avatar_url, phone")
+      const { data: clientesVisao } = await supabase
+        .from("pessoas_dos_meus_pedidos" as never)
+        .select("user_id, full_name, avatar_url")
         .in("user_id", clientIds);
+      const clientProfiles = clientesVisao as unknown as { user_id: string; full_name: string | null; avatar_url: string | null }[] | null;
 
       const mappedOrders = orders.map(order => ({
         ...order,

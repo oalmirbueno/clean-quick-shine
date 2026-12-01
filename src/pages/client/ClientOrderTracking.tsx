@@ -258,17 +258,13 @@ export default function ClientOrderTracking() {
                     )}
                   </div>
                 </div>
-                {order.pro_profile?.phone && (
-                  <a
-                    href={`https://wa.me/55${order.pro_profile.phone.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="size-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"
-                    aria-label="Conversar no WhatsApp"
-                  >
-                    <MessageCircle className="w-5 h-5 text-primary" />
-                  </a>
-                )}
+                <button
+                  onClick={() => navigate(`/chat/order/${order.id}?as=client`)}
+                  className="size-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors"
+                  aria-label="Abrir chat"
+                >
+                  <MessageCircle className="w-5 h-5 text-primary" />
+                </button>
               </div>
 
               {/* Realtime chip */}

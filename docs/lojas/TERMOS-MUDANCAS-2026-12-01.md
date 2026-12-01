@@ -25,7 +25,7 @@ pessoa é `LEGAL_VERSION` (hoje `2026-12-01`); trocar sempre que o texto mudar.
 
 | Seção | Antes | Agora |
 |---|---|---|
-| 4. Aceitação e Execução | Só dizia que pode aceitar ou recusar | Só recebe pedido quem tem cadastro aprovado (frente, verso e selfie) e abriu o app nos últimos 30 dias; pedido vai para todos ao mesmo tempo; não pode aceitar dois serviços no mesmo dia e horário; dados da cliente aparecem só depois do aceite |
+| 4. Aceitação e Execução | Só dizia que pode aceitar ou recusar | Só recebe pedido quem tem cadastro aprovado (frente, verso e selfie) e abriu o app nos últimos 30 dias; pedido vai para todos ao mesmo tempo; não pode aceitar dois serviços no mesmo dia e horário; nome e endereço da cliente aparecem só depois do aceite; telefone não é mostrado a nenhum dos lados, o contato é pelo chat do app |
 | 6. Pagamentos e Remuneração | "A remuneração será definida pelo Profissional dentro das faixas de preço" (o app não faz isso) | O preço é o da plataforma; a diarista vê quanto recebe antes de aceitar; comissão padrão de 20% e planos opcionais que reduzem; saque por Pix após a avaliação ou em até 48 horas |
 
 ## Política de Cancelamento
@@ -37,7 +37,7 @@ pessoa é `LEGAL_VERSION` (hoje `2026-12-01`); trocar sempre que o texto mudar.
 1. **Reembolso quando ninguém aceita.** Decidido pelo Almir em 01/12/2026 e já automático: sem aceite em 24 horas após o pagamento, ou até a hora marcada do serviço (o que vier primeiro), o pedido é cancelado e o valor volta inteiro pelo Asaas. Conferir a redação nos três lugares (Plataforma 6, Contratante 4, Cancelamento 3).
 2. **Regra dos 30 dias sem abrir o app.** Conferir se a redação preserva a autonomia da diarista (não é punição, ela volta a receber ao abrir o app).
 3. **Percentuais dos planos.** O texto cita só os 20% e remete à tela de Planos, para não precisar mudar o termo a cada ajuste de plano.
-4. **Política de Privacidade.** Não foi alterada. Ela precisa dizer que o nome, o telefone e o endereço da cliente são mostrados à diarista após o aceite; a seção 5 (Compartilhamento) já prevê o compartilhamento "entre usuários, apenas dados estritamente necessários".
+4. **Política de Privacidade.** Não foi alterada. Ela precisa dizer que o nome e o endereço da cliente são mostrados à diarista após o aceite (telefone não é compartilhado entre cliente e diarista, decisão do Almir em 01/12/2026); a seção 5 (Compartilhamento) já prevê o compartilhamento "entre usuários, apenas dados estritamente necessários".
 
 ## Aceite
 
