@@ -80,7 +80,7 @@ export const TERMS_PLATFORM: LegalDocument = {
       title: "6. Funcionamento da Plataforma",
       paragraphs: [
         "A plataforma permite que o contratante selecione o tipo de serviço desejado, defina data, horário e local, realizando o pagamento antecipado por Pix ou cartão. Após a confirmação do pagamento, o pedido é oferecido a todos os profissionais autônomos verificados e em atividade na região, e fica com o primeiro que aceitar, que decide livremente sobre sua participação.",
-        "A plataforma não reserva nem indica um profissional específico antes do aceite. O nome do profissional é informado ao contratante assim que o pedido é aceito. Enquanto nenhum profissional aceitar, o contratante pode cancelar o pedido com reembolso integral.",
+        "A plataforma não reserva nem indica um profissional específico antes do aceite. O nome do profissional é informado ao contratante assim que o pedido é aceito. Enquanto nenhum profissional aceitar, o contratante pode cancelar o pedido com reembolso integral. Se nenhum profissional aceitar em até 24 (vinte e quatro) horas após a confirmação do pagamento, ou até o horário marcado para o serviço, o que ocorrer primeiro, a plataforma cancela o pedido e devolve o valor integral automaticamente, pelo mesmo meio de pagamento.",
         "O atendimento é prestado nas cidades indicadas na plataforma. Na data desta versão, a plataforma atende Brusque/SC.",
         "A execução do serviço ocorre diretamente entre contratante e profissional, cabendo à plataforma apenas a intermediação tecnológica. A confirmação da conclusão do serviço pelo contratante autoriza o repasse do valor ao profissional, descontada a comissão da plataforma.",
       ],
@@ -230,7 +230,7 @@ export const TERMS_CLIENT: LegalDocument = {
         "Depois de confirmado o pagamento, o pedido é oferecido a todos os profissionais verificados e em atividade na região, e fica com o primeiro que aceitar. O contratante é avisado pelo aplicativo e passa a ver o nome do profissional.",
         {
           type: "highlight",
-          text: "Enquanto nenhum profissional aceitar o pedido, o contratante pode cancelá-lo pelo aplicativo, sem multa e com reembolso integral.",
+          text: "Enquanto nenhum profissional aceitar o pedido, o contratante pode cancelá-lo pelo aplicativo, sem multa e com reembolso integral. Se nenhum profissional aceitar em até 24 (vinte e quatro) horas após a confirmação do pagamento, ou até o horário marcado para o serviço, o que ocorrer primeiro, a plataforma cancela o pedido e devolve o valor integral automaticamente, pelo mesmo meio de pagamento.",
         },
       ],
     },
@@ -496,7 +496,7 @@ export const POLICY_CANCELLATION: LegalDocument = {
       paragraphs: [
         {
           type: "highlight",
-          text: "Pedido ainda sem profissional: enquanto nenhum profissional tiver aceitado, o cancelamento é sempre sem custo, com reembolso integral.",
+          text: "Pedido ainda sem profissional: enquanto nenhum profissional tiver aceitado, o cancelamento é sempre sem custo, com reembolso integral. Se nenhum profissional aceitar em até 24 (vinte e quatro) horas após a confirmação do pagamento, ou até o horário marcado para o serviço, o que ocorrer primeiro, a plataforma cancela o pedido e devolve o valor integral automaticamente, pelo mesmo meio de pagamento.",
         },
         {
           type: "highlight",

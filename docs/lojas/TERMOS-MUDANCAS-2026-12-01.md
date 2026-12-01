@@ -34,7 +34,7 @@ pessoa é `LEGAL_VERSION` (hoje `2026-12-01`); trocar sempre que o texto mudar.
 
 ## Pontos para a advogada decidir
 
-1. **Reembolso quando ninguém aceita.** O texto dá o direito de cancelar com reembolso integral, mas não fixa prazo para a plataforma cancelar sozinha e devolver. Hoje o app não faz isso automaticamente.
+1. **Reembolso quando ninguém aceita.** Decidido pelo Almir em 01/12/2026 e já automático: sem aceite em 24 horas após o pagamento, ou até a hora marcada do serviço (o que vier primeiro), o pedido é cancelado e o valor volta inteiro pelo Asaas. Conferir a redação nos três lugares (Plataforma 6, Contratante 4, Cancelamento 3).
 2. **Regra dos 30 dias sem abrir o app.** Conferir se a redação preserva a autonomia da diarista (não é punição, ela volta a receber ao abrir o app).
 3. **Percentuais dos planos.** O texto cita só os 20% e remete à tela de Planos, para não precisar mudar o termo a cada ajuste de plano.
 4. **Política de Privacidade.** Não foi alterada. Ela precisa dizer que o nome, o telefone e o endereço da cliente são mostrados à diarista após o aceite; a seção 5 (Compartilhamento) já prevê o compartilhamento "entre usuários, apenas dados estritamente necessários".

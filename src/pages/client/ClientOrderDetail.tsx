@@ -167,7 +167,8 @@ export default function ClientOrderDetail() {
               <p className="font-semibold text-foreground text-sm">Pagamento confirmado ✅</p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 Já avisamos as diaristas da sua região. Assim que uma aceitar, você recebe um aviso
-                e o nome dela aparece aqui.
+                e o nome dela aparece aqui. Se nenhuma aceitar em 24 horas, devolvemos o valor
+                inteiro automaticamente.
               </p>
             </section>
           )}
