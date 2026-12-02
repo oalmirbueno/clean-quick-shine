@@ -56,3 +56,9 @@ Para repetir numa próxima versão, no Git Bash, dentro de `app-src`:
 O Almir pediu para tirar o telefone entre cliente e diarista (para não combinarem por fora).
 A 1.0.2 ainda estava em análise; foi enviada a **5 (1.0.3)** no lugar e a análise do Google reiniciou.
 Cópia: `Documents/JaLimpo-Lojas/builds/app-release-1.0.3-build5.aab`. Próximo `BUILD_NUMBER`: 6.
+
+## 1.0.4 (02/12/2026)
+
+A 1.0.3 foi aprovada pelo Google no mesmo dia do envio (01/12). Em 02/12 foi enviada a **6 (1.0.4)** com
+cancelamento que devolve, pedido cancelado fora da lista, senha simples e troca de senha corrigida.
+Cópia: `Documents/JaLimpo-Lojas/builds/app-release-1.0.4-build6.aab`. Próximo `BUILD_NUMBER`: 7.
