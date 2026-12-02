@@ -254,7 +254,7 @@ export default function AdminOrders() {
     },
     {
       key: "pro",
-      header: "Diarista",
+      header: "Quem aceitou",
       render: (o: Linha) =>
         o.pro_id ? (
           pessoas[o.pro_id]?.name || "—"
@@ -264,20 +264,26 @@ export default function AdminOrders() {
           <span className="text-xs text-muted-foreground">Ninguém</span>
         ),
     },
-    { key: "total", header: "Cliente pagou", render: (o: Linha) => reais(conta(o).total) },
+    {
+      key: "total",
+      header: "Valor",
+      render: (o: Linha) => <span className="whitespace-nowrap font-medium">{reais(conta(o).total)}</span>,
+    },
     {
       key: "diarista",
       header: "Diarista recebe",
+      className: "whitespace-nowrap",
       hideOnMobile: true,
-      render: (o: Linha) => (o.pro_id ? reais(conta(o).diarista) : "—"),
+      render: (o: Linha) => (o.pro_id ? <span className="whitespace-nowrap">{reais(conta(o).diarista)}</span> : "—"),
     },
     {
       key: "fica",
       header: "Fica no Já Limpo",
+      className: "whitespace-nowrap",
       hideOnMobile: true,
       render: (o: Linha) =>
         o.pro_id ? (
-          <span>
+          <span className="whitespace-nowrap">
             {reais(conta(o).fica)} <span className="text-[11px] text-muted-foreground">({conta(o).comissao}%)</span>
           </span>
         ) : (

@@ -116,7 +116,15 @@ export function AcompanharPedidos() {
       );
       const pagoEm = new Map<string, string>();
       ((pagos || []) as { order_id: string; updated_at: string }[]).forEach((x) => pagoEm.set(x.order_id, x.updated_at));
-      return { lista: lista.filter((p) => !nomes.get(p.client_id)?.teste), nomes, pagoEm };
+      // concluído só fica aqui por 7 dias (depois disso é histórico, na aba "Todos os pedidos")
+      const seteDiasAtras = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      return {
+        lista: lista.filter(
+          (p) => !nomes.get(p.client_id)?.teste && (p.status !== "completed" || p.scheduled_date >= seteDiasAtras),
+        ),
+        nomes,
+        pagoEm,
+      };
     },
   });
 
