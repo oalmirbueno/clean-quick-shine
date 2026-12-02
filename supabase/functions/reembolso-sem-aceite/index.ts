@@ -44,6 +44,9 @@ serve(async () => {
   const resultado: Record<string, unknown>[] = [];
 
   for (const p of (fila ?? []) as Record<string, any>[]) {
+    const pelaCliente = p.origem === "cliente_cancelou";
+    const devolvido = p.valor != null ? Number(p.valor) : Number(p.amount);
+
     // 1) Tira o pedido do mural ANTES de mexer no dinheiro: se uma diarista
     //    aceitar neste instante, esta troca não acontece e nada é devolvido.
     if (!p.ja_cancelado) {
@@ -62,7 +65,7 @@ serve(async () => {
     }
 
     await db.from("reembolsos_automaticos").upsert(
-      { order_id: p.order_id, motivo: p.motivo, tentativas: (p.tentativas ?? 0) + 1, ultima_tentativa_em: new Date().toISOString() },
+      { order_id: p.order_id, motivo: p.motivo, origem: p.origem ?? "sem_aceite", tentativas: (p.tentativas ?? 0) + 1, ultima_tentativa_em: new Date().toISOString() },
       { onConflict: "order_id" },
     );
 
@@ -73,7 +76,11 @@ serve(async () => {
       const r = await fetch(`${baseUrl}/payments/${p.asaas_payment_id}/refund`, {
         method: "POST",
         headers: { "Content-Type": "application/json", access_token: apiKey },
-        body: JSON.stringify({ description: `Já Limpo: ${p.motivo}` }),
+        // valor nulo = devolve tudo; com multa, devolve só a parte da cliente
+        body: JSON.stringify({
+          description: `Já Limpo: ${p.motivo}`,
+          ...(p.valor != null && Number(p.valor) < Number(p.amount) ? { value: Number(p.valor) } : {}),
+        }),
       });
       const corpo = await r.json().catch(() => ({}));
       ok = r.ok;
@@ -94,14 +101,18 @@ serve(async () => {
       await db.from("notifications").insert({
         user_id: p.client_id,
         title: "Devolvemos o seu pagamento 💰",
-        message: `Nenhuma diarista conseguiu aceitar o seu pedido de ${p.servico} a tempo, então cancelamos e devolvemos ${reais(p.amount)} pelo mesmo meio do pagamento. No Pix cai em instantes; no cartão pode levar até 7 dias úteis. Você pode agendar de novo quando quiser.`,
+        message: pelaCliente
+          ? `Seu pedido de ${p.servico} foi cancelado e devolvemos ${reais(devolvido)} pelo mesmo meio do pagamento${Number(p.multa) > 0 ? ` (multa de ${reais(p.multa)} pelo cancelamento em cima da hora)` : ""}. No Pix cai em instantes; no cartão pode levar até 7 dias úteis.`
+          : `Nenhuma diarista conseguiu aceitar o seu pedido de ${p.servico} a tempo, então cancelamos e devolvemos ${reais(devolvido)} pelo mesmo meio do pagamento. No Pix cai em instantes; no cartão pode levar até 7 dias úteis. Você pode agendar de novo quando quiser.`,
         type: "success",
         read: false,
         data: { order_id: p.order_id, refund: true },
       });
       await avisarAdmins(
-        "Pedido sem diarista foi reembolsado",
-        `${p.servico} de ${p.quando} (${reais(p.amount)}) ficou sem diarista. O pedido foi cancelado e o valor devolvido à cliente.`,
+        pelaCliente ? "Cliente cancelou: valor devolvido" : "Pedido sem diarista foi reembolsado",
+        pelaCliente
+          ? `${p.servico} de ${p.quando}: a cliente cancelou e recebeu ${reais(devolvido)} de volta.${Number(p.multa) > 0 ? ` Ficou uma multa de ${reais(p.multa)}; pelos termos, metade é da diarista que tinha aceitado. Esse repasse é manual.` : ""}`
+          : `${p.servico} de ${p.quando} (${reais(p.amount)}) ficou sem diarista. O pedido foi cancelado e o valor devolvido à cliente.`,
         p.order_id,
       );
     } else {
@@ -111,13 +122,15 @@ serve(async () => {
       if (!p.tentativas) {
         await avisarAdmins(
           "⚠️ Reembolso automático NÃO saiu",
-          `${p.servico} de ${p.quando} (${reais(p.amount)}) foi cancelado por falta de diarista, mas o Asaas recusou a devolução: ${erro}. O sistema tenta de novo a cada 10 minutos; se for falta de saldo no Asaas, coloque saldo ou devolva por Pix.`,
+          `${p.servico} de ${p.quando} (${reais(devolvido)}) foi cancelado ${pelaCliente ? "pela cliente" : "por falta de diarista"}, mas o Asaas recusou a devolução: ${erro}. O sistema tenta de novo a cada 10 minutos; se for falta de saldo no Asaas, coloque saldo ou devolva por Pix.`,
           p.order_id,
         );
         await db.from("notifications").insert({
           user_id: p.client_id,
           title: "Pedido cancelado: devolução a caminho",
-          message: `Nenhuma diarista conseguiu aceitar o seu pedido de ${p.servico} a tempo. Cancelamos o pedido e estamos devolvendo ${reais(p.amount)}. Avisamos assim que cair.`,
+          message: pelaCliente
+            ? `Seu pedido de ${p.servico} foi cancelado e estamos devolvendo ${reais(devolvido)}. Avisamos assim que cair.`
+            : `Nenhuma diarista conseguiu aceitar o seu pedido de ${p.servico} a tempo. Cancelamos o pedido e estamos devolvendo ${reais(devolvido)}. Avisamos assim que cair.`,
           type: "warning",
           read: false,
           data: { order_id: p.order_id, refund: true },

@@ -7,6 +7,10 @@ interface CancelOrderInput {
   orderId: string;
   reason?: string;
   penaltyAmount?: number;
+  /** quanto o servidor vai devolver (vem de previa_do_cancelamento) */
+  refundAmount?: number;
+  /** o pedido já tinha sido pago? */
+  paid?: boolean;
 }
 
 export function useCancelOrder() {
@@ -57,14 +61,22 @@ export function useCancelOrder() {
       return { 
         orderId: input.orderId, 
         penaltyAmount: input.penaltyAmount || 0,
-        refundAmount: Number(order.total_price) - (input.penaltyAmount || 0),
+        refundAmount: input.refundAmount ?? 0,
+        paid: !!input.paid,
       };
     },
     onSuccess: (data) => {
-      if (data.penaltyAmount > 0) {
-        toast.success(`Pedido cancelado. Multa: R$ ${data.penaltyAmount.toFixed(2).replace(".", ",")}. Reembolso: R$ ${data.refundAmount.toFixed(2).replace(".", ",")}`);
+      // A devolução é feita pelo servidor (gatilho ao cancelar + robô de reembolso).
+      const r = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
+      if (!data.paid) {
+        toast.success("Pedido cancelado.");
+      } else if (data.refundAmount > 0) {
+        toast.success(
+          `Pedido cancelado. Estamos devolvendo ${r(data.refundAmount)}${data.penaltyAmount > 0 ? ` (multa de ${r(data.penaltyAmount)})` : ""}. Você recebe um aviso quando cair.`,
+          { duration: 8000 },
+        );
       } else {
-        toast.success("Pedido cancelado. Reembolso integral em até 7 dias úteis.");
+        toast.success("Pedido cancelado. Pelos termos, não há devolução neste horário.", { duration: 8000 });
       }
       queryClient.invalidateQueries({ queryKey: ["client_orders"] });
       queryClient.invalidateQueries({ queryKey: ["order", data.orderId] });
@@ -77,9 +89,4 @@ export function useCancelOrder() {
   });
 }
 
-// Default cancellation settings (could be fetched from DB in the future)
-export const CANCEL_SETTINGS = {
-  cancelFreeHours: 24, // Hours before service for free cancellation
-  cancelPenaltyPercent: 30, // Penalty percentage after free window
-  refundPolicyText: "Cancelamentos realizados com mais de 24 horas de antecedência são gratuitos. Após esse período, será cobrada uma taxa de 30% do valor total do serviço. O reembolso será processado em até 7 dias úteis.",
-};
+// A regra de cancelamento vive no banco (percentual_de_devolucao) e é a mesma dos termos.

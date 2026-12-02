@@ -24,7 +24,9 @@ type Tab = "upcoming" | "completed";
 type PeriodFilter = "week" | "month" | "all";
 
 const UPCOMING = ["draft", "scheduled", "matching", "confirmed", "en_route", "in_progress"];
-const COMPLETED = ["completed", "rated", "paid_out", "cancelled"];
+// Cancelado não entra em "Concluídos": fica numa lista à parte, fechada.
+const COMPLETED = ["completed", "rated", "paid_out"];
+const CANCELLED = ["cancelled"];
 
 export default function ClientOrders() {
   const navigate = useNavigate();
@@ -60,7 +62,13 @@ export default function ClientOrders() {
 
   const upcomingOrders = useMemo(() => applyFilters(UPCOMING), [orders, period, search]);
   const completedOrders = useMemo(() => applyFilters(COMPLETED), [orders, period, search]);
-  const displayedOrders = activeTab === "upcoming" ? upcomingOrders : completedOrders;
+  const cancelledOrders = useMemo(() => applyFilters(CANCELLED), [orders, period, search]);
+  const [verCancelados, setVerCancelados] = useState(false);
+  const displayedOrders = verCancelados
+    ? cancelledOrders
+    : activeTab === "upcoming"
+    ? upcomingOrders
+    : completedOrders;
 
   const formatOrderDate = (dateStr: string) => {
     try {
@@ -110,7 +118,7 @@ export default function ClientOrders() {
               return (
                 <button
                   key={tab}
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => { setVerCancelados(false); setActiveTab(tab); }}
                   className="relative flex-1 py-2 text-[13px] font-medium rounded-xl transition-colors"
                 >
                   {active && (
@@ -256,6 +264,11 @@ export default function ClientOrders() {
                   ? "Quando você agendar uma limpeza, ela aparece aqui."
                   : "Seus pedidos finalizados vão aparecer nesta aba."}
               </p>
+              {!verCancelados && activeTab === "completed" && cancelledOrders.length > 0 && (
+                <button onClick={() => setVerCancelados(true)} className="text-[12px] font-medium text-muted-foreground hover:text-foreground">
+                  Ver pedidos cancelados ({cancelledOrders.length})
+                </button>
+              )}
               {activeTab === "upcoming" && (
                 <button
                   onClick={() => navigate("/client/service")}
@@ -296,6 +309,22 @@ export default function ClientOrders() {
                   />
                 </motion.div>
               ))}
+              {!verCancelados && cancelledOrders.length > 0 && activeTab === "completed" && (
+                <button
+                  onClick={() => setVerCancelados(true)}
+                  className="w-full py-3 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Ver pedidos cancelados ({cancelledOrders.length})
+                </button>
+              )}
+              {verCancelados && (
+                <button
+                  onClick={() => setVerCancelados(false)}
+                  className="w-full py-3 text-[12px] font-medium text-primary"
+                >
+                  Voltar para os concluídos
+                </button>
+              )}
               {hasNextPage && (
                 <button
                   onClick={() => fetchNextPage()}

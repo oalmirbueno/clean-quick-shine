@@ -172,8 +172,20 @@ export default function ClientOrderDetail() {
               </p>
             </section>
           )}
-          {/* Pro Card */}
-          {order.pro_id && (
+          {order.status === "cancelled" && (
+            <section className="p-4 rounded-2xl border border-border/60 bg-muted/40">
+              <p className="font-semibold text-foreground text-sm">Pedido cancelado</p>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                {payment?.status === "refunded"
+                  ? "O valor foi devolvido pelo mesmo meio do pagamento."
+                  : payment?.status === "confirmed"
+                  ? "A devolução está sendo processada. Você recebe um aviso quando cair."
+                  : "Nenhuma diarista foi chamada e nada foi cobrado."}
+              </p>
+            </section>
+          )}
+          {/* Pro Card: só quando a diarista aceitou de verdade */}
+          {order.pro_id && ["confirmed", "en_route", "in_progress", "completed", "rated", "paid_out"].includes(order.status || "") && (
             <section className="p-4 bg-card rounded-2xl border border-border/60 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="relative">
