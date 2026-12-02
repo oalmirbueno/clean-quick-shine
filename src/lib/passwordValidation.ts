@@ -9,10 +9,10 @@ const COMMON_PASSWORDS = [
 
 export function validatePassword(pwd: string): string | null {
   if (pwd.length < 8) return "Senha deve ter no mínimo 8 caracteres";
-  if (!/[A-Z]/.test(pwd)) return "Senha deve ter pelo menos 1 letra maiúscula";
-  if (!/[a-z]/.test(pwd)) return "Senha deve ter pelo menos 1 letra minúscula";
-  if (!/[0-9]/.test(pwd)) return "Senha deve ter pelo menos 1 número";
-  if (!/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) return "Senha deve ter pelo menos 1 caractere especial";
+  // Regra simples de propósito (02/12/2026): exigir maiúscula e símbolo
+  // travava o cadastro e a troca de senha de quem usa só o celular.
+  if (!/[A-Za-z]/.test(pwd)) return "A senha precisa ter pelo menos 1 letra";
+  if (!/[0-9]/.test(pwd)) return "A senha precisa ter pelo menos 1 número";
   if (COMMON_PASSWORDS.includes(pwd.toLowerCase())) {
     return "Esta senha é muito comum. Escolha uma senha mais segura.";
   }
@@ -29,6 +29,7 @@ export interface PasswordStrength {
     lower: boolean;
     number: boolean;
     special: boolean;
+    letter: boolean;
   };
 }
 
@@ -38,9 +39,11 @@ export function getPasswordStrength(pwd: string): PasswordStrength {
     upper: /[A-Z]/.test(pwd),
     lower: /[a-z]/.test(pwd),
     number: /[0-9]/.test(pwd),
-    special: /[!@#$%^&*(),.?":{}|<>]/.test(pwd),
+    special: /[^A-Za-z0-9]/.test(pwd),
+    letter: /[A-Za-z]/.test(pwd),
   };
-  const passed = Object.values(checks).filter(Boolean).length;
+  // obrigatório: tamanho, letra e número; maiúscula+minúscula e símbolo só deixam mais forte
+  const passed = [checks.length, checks.letter, checks.number, checks.upper && checks.lower, checks.special].filter(Boolean).length;
 
   if (pwd.length === 0) {
     return { score: 0, label: "", color: "destructive", checks };

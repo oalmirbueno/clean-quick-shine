@@ -6,6 +6,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AcompanharPedidos } from "@/components/admin/AcompanharPedidos";
+import { parseLocalDate } from "@/lib/utils";
 import { AdminDateFilter, presetToRange, type DatePreset, type DateRange } from "@/components/admin/AdminDateFilter";
 
 /** Qual data o filtro de período usa */
@@ -50,8 +52,9 @@ export default function AdminOrders() {
     },
   });
 
+  // cliente e diarista de cada pedido
   const clientIds = useMemo(
-    () => Array.from(new Set((orders as any[]).map((o) => o.client_id).filter(Boolean))),
+    () => Array.from(new Set((orders as any[]).flatMap((o) => [o.client_id, o.pro_id]).filter(Boolean))),
     [orders]
   );
 
@@ -121,15 +124,34 @@ export default function AdminOrders() {
       header: "Status",
       render: (o: any) => <StatusBadge status={o.status} />,
     },
-    { key: "date", header: "Data", render: (o: any) => o.scheduled_date },
+    {
+      key: "pro",
+      header: "Diarista",
+      render: (o: any) =>
+        o.pro_id ? (
+          clientMap[o.pro_id]?.name || "—"
+        ) : ["scheduled", "matching"].includes(o.status) ? (
+          <span className="text-xs font-semibold text-warning">Aguardando aceitar</span>
+        ) : (
+          <span className="text-xs text-muted-foreground">—</span>
+        ),
+    },
+    {
+      key: "date",
+      header: "Dia do serviço",
+      render: (o: any) =>
+        `${parseLocalDate(o.scheduled_date).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })} às ${String(o.scheduled_time || "").slice(0, 5)}`,
+    },
   ];
 
   return (
-    <AdminLayout fixo>
+    <AdminLayout>
       <div>
         <h1 className="text-2xl font-bold text-foreground">Pedidos</h1>
-        <p className="text-muted-foreground">Gerenciar todos os pedidos</p>
+        <p className="text-muted-foreground">Acompanhe cada pedido pago e veja o histórico completo</p>
       </div>
+
+      <AcompanharPedidos />
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">

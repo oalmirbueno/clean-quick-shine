@@ -30,11 +30,9 @@ export function PasswordStrengthMeter({
   if (!password) return null;
 
   const items: Array<[keyof typeof checks, string]> = [
-    ["length", "8+ caracteres"],
-    ["upper", "Maiúscula"],
-    ["lower", "Minúscula"],
+    ["length", "8 ou mais caracteres"],
+    ["letter", "Letra"],
     ["number", "Número"],
-    ["special", "Especial"],
   ];
 
   return (

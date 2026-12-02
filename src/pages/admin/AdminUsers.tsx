@@ -328,7 +328,7 @@ export default function AdminUsers() {
           <DialogHeader>
             <DialogTitle>Definir nova senha</DialogTitle>
             <DialogDescription>
-              {pwdTarget?.email} — mínimo 8 caracteres com maiúscula, minúscula, número e símbolo.
+              {pwdTarget?.email} — mínimo 8 caracteres, com letra e número.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
