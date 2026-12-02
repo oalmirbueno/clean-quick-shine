@@ -31,12 +31,21 @@ export default function AdminClients() {
         if (o.status !== "cancelled" && o.status !== "draft") s.spent += Number(o.total_price || 0);
         stats.set(o.client_id, s);
       });
-      return (profiles || []).map((p) => ({
-        ...p,
-        blocked: blocked.has(p.user_id),
-        ordersCount: stats.get(p.user_id)?.total || 0,
-        spent: stats.get(p.user_id)?.spent || 0,
-      }));
+      return (profiles || [])
+        .filter((p: any) => !p.conta_de_teste) // contas de teste e demonstração ficam fora
+        .map((p) => ({
+          ...p,
+          blocked: blocked.has(p.user_id),
+          ordersCount: stats.get(p.user_id)?.total || 0,
+          spent: stats.get(p.user_id)?.spent || 0,
+        }))
+        // quem já pagou primeiro, depois quem tentou pedir, depois os mais novos
+        .sort(
+          (a, b) =>
+            b.spent - a.spent ||
+            b.ordersCount - a.ordersCount ||
+            String(b.created_at).localeCompare(String(a.created_at)),
+        );
     },
   });
 
@@ -68,8 +77,8 @@ export default function AdminClients() {
         </div>
       ),
     },
-    { key: "ordersCount", header: "Pedidos", render: (c: any) => c.ordersCount },
-    { key: "spent", header: "Gasto", render: (c: any) => <span className="font-medium">{fmt(c.spent)}</span> },
+    { key: "ordersCount", header: "Pedidos (com os não pagos)", render: (c: any) => c.ordersCount },
+    { key: "spent", header: "Já pagou", render: (c: any) => <span className="font-medium">{fmt(c.spent)}</span> },
     {
       key: "status",
       header: "Status",
@@ -96,7 +105,7 @@ export default function AdminClients() {
     <AdminLayout fixo>
       <div>
         <h1 className="text-xl lg:text-2xl font-bold text-foreground">Clientes</h1>
-        <p className="text-sm text-muted-foreground">{clients.length} cadastrados • {clients.filter((c: any) => c.blocked).length} bloqueados</p>
+        <p className="text-sm text-muted-foreground">{clients.length} clientes • {clients.filter((c: any) => c.spent > 0).length} já pagaram • {clients.filter((c: any) => c.ordersCount > 0 && c.spent === 0).length} tentaram pedir e não pagaram</p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">

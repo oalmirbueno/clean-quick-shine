@@ -284,8 +284,14 @@ export default function AdminDocuments() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    {group.hasPending && (
-                      <span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning">Pendente</span>
+                    {group.allApproved ? (
+                      <span className="text-xs font-medium px-2 py-1 rounded-full bg-success/10 text-success">
+                        {group.hasPending ? "Aprovada · falta só o opcional" : "Aprovada"}
+                      </span>
+                    ) : (
+                      group.hasPending && (
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-warning/10 text-warning">Falta analisar</span>
+                      )
                     )}
                     {isExpanded ? <ChevronDown className="w-5 h-5 text-muted-foreground" /> : <ChevronRight className="w-5 h-5 text-muted-foreground" />}
                   </div>
