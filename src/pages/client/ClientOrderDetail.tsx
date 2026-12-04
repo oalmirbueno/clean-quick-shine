@@ -178,8 +178,8 @@ export default function ClientOrderDetail() {
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 {payment?.status === "refunded"
                   ? "O valor foi devolvido pelo mesmo meio do pagamento."
-                  : payment?.status === "confirmed"
-                  ? "A devolução está sendo processada. Você recebe um aviso quando cair."
+                  : payment?.status === "confirmed" || payment?.status === "refund_requested"
+                  ? "A devolução já foi solicitada e está sendo processada. Você recebe um aviso aqui quando o valor sair."
                   : "Nenhuma diarista foi chamada e nada foi cobrado."}
               </p>
             </section>

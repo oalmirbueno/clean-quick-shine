@@ -40,6 +40,7 @@ const PAGAMENTO: Record<string, { rotulo: string; cor: string }> = {
   confirmed: { rotulo: "Pago", cor: "bg-success/10 text-success" },
   pending: { rotulo: "Aguardando", cor: "bg-warning/10 text-warning" },
   refunded: { rotulo: "Devolvido", cor: "bg-muted text-muted-foreground" },
+  refund_requested: { rotulo: "Devolução parada no Asaas", cor: "bg-destructive/10 text-destructive" },
   cancelled: { rotulo: "Cancelado", cor: "bg-muted text-muted-foreground" },
   overdue: { rotulo: "Vencido", cor: "bg-destructive/10 text-destructive" },
 };
